@@ -368,17 +368,47 @@ PATCHES = {
         ('text', '    obj->x8->x4 = 0;',
          '    obj->x8->x4 = 0;\n    hle_online_pickup_taken(obj, rider);')],
     # Online: no random start swap of the human (port/hle/puppet.c hle_puppet_keep_grid), so every
-    # PC has the same grid and no two riders share a gate.
+    # PC has the same grid and no two riders share a gate. At 3-4 players with AI (finding 285),
+    # place all x288 humans into x50164 before the AI so func_0011B030 finds humans 1-3 too.
     'unsorted/0011AEC0.c': [
         ('text', 'extern void func_0011B030(World *world, Racer *a, Racer *b);',
          'extern void func_0011B030(World *world, Racer *a, Racer *b);\nextern int hle_puppet_keep_grid(void);'),
+        ('text', '        if (k == 0) {\n            world->x50164[j - 1] = world->x50130;\n        } else {\n'
+                 '            world->x50164[j - 1] = world->x50140[k - 1];\n        }',
+         '        if (k < (D_004B25A0.x288 >= 3 ? D_004B25A0.x288 : 1)) {\n'
+         '            world->x50164[j - 1] = (&world->x50130)[k];\n        } else {\n'
+         '            world->x50164[j - 1] = world->x50140[k - (D_004B25A0.x288 >= 3 ? D_004B25A0.x288 : 1)];\n        }'),
         ('text', '        if (i != r) {', '        if (i != r && !hle_puppet_keep_grid()) {')],
     'unsorted/001B7198.cpp': [
         ('text', 'extern void func_001B87F8(void *);',
          'extern void func_001B87F8(void *);\nextern void hle_online_riders(void *);\nextern int hle_online_ai_count(int);'),
         ('text', '    func_001B74E8(game);\n', '    func_001B74E8(game);\n    hle_online_riders(game);\n'),
+        # 3-4 player split-screen AI fill (finding 285): fill the track's start grid (10, 8 or 6 gates).
+        ('text', '        else result = o->x2A0 == 23 ? 4 : 0;\n    }\n',
+         '        else result = o->x2A0 == 23 ? 4 : 0;\n'
+         '    } else if (o->x288 >= 3 && o->x288 <= 4) {\n'
+         '        if (func_00182290(o->x2A0) == 2) result = 10 - o->x288;\n'
+         '        else if (func_00182290(o->x2A0) == 1) result = 8 - o->x288;\n'
+         '        else if (func_00182290(o->x2A0) == 0 || o->x2A0 == 23) result = 6 - o->x288;\n'
+         '    }\n'),
         # Online: the AI count for the room (computer riders on or off, port/hle/online.c)
         ('text', '    return D_004B25A0.xB174 == 0 ? result : 0;\n', '    return hle_online_ai_count(D_004B25A0.xB174 == 0 ? result : 0);\n')],
+    # 3-4 player split-screen with AI (finding 285): func_00179338 (the 1-2 player progress bar)
+    # does not run at 3-4 players, so compute x7A40 from D_003B2270.x4F50 / x4F54 before estimating
+    # unfinished AI finish times.
+    'unsorted/0019FE28.c': [
+        ('text', 'extern Game D_002AF2C0;',
+         'extern Game D_002AF2C0;\nextern int D_004B2828[];\nextern char D_003B2270[];'),
+        ('text', '        if (obj->x1C[i] == 0) {\n',
+         '        if (obj->x1C[i] == 0) {\n'
+         '            if (D_004B2828[0] >= 3) {\n'
+         '                char *track = *(char **)((char *)&D_002AF2C0.players[i] + 0x792C);\n'
+         '                float start = *(float *)(D_003B2270 + 0x4F50), end = *(float *)(D_003B2270 + 0x4F54);\n'
+         '                if (track && start != end) {\n'
+         '                    float t = (start - *(float *)(track + 0x18)) / (start - end);\n'
+         '                    D_002AF2C0.players[i].x7A40 = t >= 1.0f ? 0.9999f : t < 0.0f ? 0.0f : t;\n'
+         '                }\n'
+         '            }\n')],
     # Online: the other players' names over their riders (port/hle/online.c hle_online_names); a
     # cheat code does nothing in a room with cheats off, and each code goes in the log
     # (hle_cheat_code, finding 117)
@@ -536,8 +566,9 @@ PATCHES['unsorted/0016C720.c'] += [
 PATCHES['unsorted/0016D0E0.c'] = [
     ('text', '    if (o->x0 == 14)', '    if (o->x0 == 0 || o->x0 == 14)')]
 PATCHES['unsorted/00193F38.c'] = [
-    ('text', 'extern int D_004B2828[];', 'extern int port_unlock_all(void);'),
-    ('body', 'func_00193F38', '{\n    return *(int *)(obj + 0x12114) | (port_unlock_all() ? 0x35FFFFF : 0);\n}')]
+    ('text', 'extern int D_004B2828[];', 'extern int D_004B2828[];\nextern int port_unlock_all(void);'),
+    ('body', 'func_00193F38',
+     '{\n    return *(int *)(obj + 0x12114) | (D_004B2828[0] >= 3 || port_unlock_all() ? 0x35FFFFF : 0);\n}')]
 PATCHES['unsorted/00193F68.c'] = [
     ('text', 'extern int D_004B2828[];\n', ''),
     ('body', 'func_00193F68', '{\n    return ((1 << bit) & func_00193F38(obj)) != 0;\n}')]
@@ -814,6 +845,9 @@ PATCHES['unsorted/001EB1D8.cpp'] += [
 PATCHES['unsorted/001EB1D8.cpp'] += [
     ('text', 'void func_001EF0E0__c8(void) {',
      'extern int port_online_single_race(void);\nvoid func_001EF0E0__c8(void) {'),
+    # 3-4 player Single Event (finding 285): offer both RACE (with AI) and RACE (no AI), as 2 players does.
+    ('text', '    } else if (mode >= 3) {\n        disabled[1] = 1;\n        disabled[3] = 1;',
+     '    } else if (mode >= 3) {\n        disabled[3] = 1;'),
     ('text', '    func_001F4A98__c8();\n    if (D_0029DF87__c8)',
      '    func_001F4A98__c8();\n'
      '    if (port_online_single_race()) { D_004C6DF8__c8.x10 = 0; D_0029DF8B__c8 = 1; D_0029DF87__c8 = D_0029DF86__c8 = 0; }\n'
