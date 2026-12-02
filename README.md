@@ -12,6 +12,13 @@ game program byte for byte, built for the PC with the PS2 hardware replaced by n
 **[Players' guide](docs/PLAYING.md)** (controls, online, texture packs, settings) ·
 **[Support on Ko-fi](https://ko-fi.com/skuza)**
 
+## Fork Changes
+
+This fork plans to build on Downhill Revived with local multiplayer enhancements:
+
+3–4 Player Split-Screen with AI: Unlocks the RACE (with AI) option in 3–4 player Single Event mode, filling empty start gates with NPC AI riders up to each track's capacity (10 riders on Freeride, 8 on Technical Downhill, 6 on Mountain Cross).
+All 24 Race Tracks Unlocked in 3–4P: Removes the retail 5-track restriction in 3–4 player mode so players can pick any of the 24 race tracks from both the front-end track picker and the post-race NEW LEVEL menu, without modifying save files.
+
 ## Features
 
 - A launcher with the settings, updates, release notes and the public online races.
