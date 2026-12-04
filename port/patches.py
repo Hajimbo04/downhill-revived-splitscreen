@@ -409,6 +409,14 @@ PATCHES = {
          '                    D_002AF2C0.players[i].x7A40 = t >= 1.0f ? 0.9999f : t < 0.0f ? 0.0f : t;\n'
          '                }\n'
          '            }\n')],
+    # 4 players with AI (finding 285): func_00147170 copies the human rider pointers x50130[] until
+    # a null, into the 4-entry xD08[]. Retail had no AI at 4 players, so x50130[4] was always
+    # followed by a zero; now x50140[] (the AI) follows, the copy ran on into xD18/xD1C and the
+    # object's own count, and func_001472C8 read a null rider (guest address 0x10) on tracks with
+    # entries (Red Pass FR, Quintanaroo FR, Zorkovaska MX).
+    'unsorted/001460D0.c': [
+        ('text', '    while ((id = D_002AF2C0.x50130[team->xD18]) != 0) {',
+         '    while (team->xD18 < 4 && (id = D_002AF2C0.x50130[team->xD18]) != 0) {')],
     # Online: the other players' names over their riders (port/hle/online.c hle_online_names); a
     # cheat code does nothing in a room with cheats off, and each code goes in the log
     # (hle_cheat_code, finding 117)

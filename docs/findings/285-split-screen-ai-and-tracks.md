@@ -34,6 +34,9 @@ Goal: in 3-4 player local split-screen (`D_004B2828[0] >= 3`):
      `D_003B2270.x4F50` / `x4F54` at race end when `D_004B2828[0] >= 3` (where the 2-player
      progress-bar update `func_00179338` does not run), so unfinished AI riders receive accurate
      estimated finish times on the results screen (`func_001A3220`, `func_001A30B8`).
+   - `func_00147170` (`src/unsorted/001460D0.c`) bounds its copy of `D_002AF2C0.x50130[]` into
+     `team->xD08[4]` at `team->xD18 < 4`, so 4-player races with AI no longer overrun into
+     `x50140[]` (the AI pointers immediately after `x50130[4]`) and corrupt `D_00372650`.
 
 Out of scope: 1-player and 2-player modes (left byte-identical for state traces), Dual Slalom (21,
 two start gates, finding 166) and online rooms.
@@ -42,6 +45,7 @@ two start gates, finding 166) and online rooms.
 
 - [x] 2026-11-30: audited all `x288 >= 3` / `< 3`, AI controller, start-grid, HUD and results sites
 - [x] 2026-11-30: patched `00193F38.c`, `001EB1D8.cpp`, `001B7198.cpp`, `0011AEC0.c` and `0019FE28.c` in `port/patches.py`
+- [x] 2026-12-05: patched `func_00147170` (`001460D0.c`) in `port/patches.py` to bound `team->xD08[4]` at 4 humans; verified 4P with AI on Red Pass FR, Mt. Quintanaroo FR, Zorkovaska MX and Mt. Liddellroch MX
 
 ## Decisions
 
@@ -74,6 +78,14 @@ two start gates, finding 166) and online rooms.
 - **AI controllers already size their per-human arrays for 4 players.** `Obj` (`0x450` bytes at
   `D_002AF2C0 + 0x4D620`) has `Vec x110[4]` and `int x3C4[4]` (`0010C108.c`, `00112360.c`,
   `001128F0.c`), and `func_001128F0` already loops over all `D_004B25A0.x288` humans.
+- **`func_00147170` copied `D_002AF2C0.x50130[]` into `team->xD08[4]` until null.** Because
+  `x50140[]` (the AI rider pointers) sits immediately after `x50130[4]` in `D_002AF2C0`, retail
+  always hit a null at index 4 (4-player retail had no AI). With 4 humans and AI present, the loop
+  ran past `xD08[4]` into `xD18` (count/limit), `xD1C` (index) and the rest of `D_00372650`,
+  causing `func_001472C8` -> `func_00146080` to dereference a null rider pointer (`0x10`) at load
+  on Red Pass FR, Mt. Quintanaroo FR and Zorkovaska MX, and causing a mid-track visual glitch and
+  freeze on Mt. Liddellroch MX. Bounding the loop to `team->xD18 < 4` fixes all four tracks while
+  leaving 1-3 player behaviour identical.
 
 ## Result
 

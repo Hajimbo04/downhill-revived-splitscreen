@@ -1,105 +1,92 @@
-# Downhill Revived
+# Downhill Revived — Split-Screen Edition
 
-A PC port of Downhill Domination.
+A local multiplayer fork of **[Downhill Revived](https://github.com/skuza-oss/downhill-revived)**, the PC port of *Downhill Domination* (PlayStation 2, Incognito Entertainment / SCEA, 2003).
 
-Downhill Revived is a native 64-bit Windows port of *Downhill Domination* (PlayStation 2, Incognito
-Entertainment / SCEA, 2003), with experimental builds for Macs with Apple silicon and for 64-bit
-Linux. It is built on a matching decompilation: C/C++ source that compiles back to the original
-game program byte for byte, built for the PC with the PS2 hardware replaced by native code.
+> **Original Project:** Based on **[skuza-oss/downhill-revived](https://github.com/skuza-oss/downhill-revived)** (**v0.8.13**) by **Skuza**.  
+> If you want the official version, Discord, or support, visit the **[original repository](https://github.com/skuza-oss/downhill-revived)** · **[Official Releases](https://github.com/skuza-oss/downhill-revived/releases/latest)** · **[Players' guide](docs/PLAYING.md)**.
 
-**[Download](https://github.com/skuza-oss/downhill-revived/releases/latest)** ·
-**[Discord](https://discord.gg/XrSeTyzfr2)** (news, help and races) ·
-**[Players' guide](docs/PLAYING.md)** (controls, online, texture packs, settings) ·
-**[Support on Ko-fi](https://ko-fi.com/skuza)**
+---
 
-## Fork Changes
+## Why I made this fork
 
-This fork plans to build on Downhill Revived with local multiplayer enhancements:
+In the original PS2 version of *Downhill Domination*, playing with friends on the same screen was very limited:
+- **2-player Arcade** only had **13 maps**, so you could not play the full game together.
+- **3–4 player split-screen** only had **5 tracks**, **no AI racers**, and no Career or Arcade modes.
 
-3–4 Player Split-Screen with AI: Unlocks the RACE (with AI) option in 3–4 player Single Event mode, filling empty start gates with NPC AI riders up to each track's capacity (10 riders on Freeride, 8 on Technical Downhill, 6 on Mountain Cross).
-All 24 Race Tracks Unlocked in 3–4P: Removes the retail 5-track restriction in 3–4 player mode so players can pick any of the 24 race tracks from both the front-end track picker and the post-race NEW LEVEL menu, without modifying save files.
+I made this fork so you can play the **full game in local split-screen** with friends and family—with all race tracks, full AI opponents, and (planned) local Career and Arcade modes.
 
-## Features
+---
 
-- A launcher with the settings, updates, release notes and the public online races.
-- A native renderer (Direct3D 12, Vulkan or Metal), 60 fps or more (up to 240) with even frame
-  pacing, 1x to 8x resolution, Hor+ widescreen at any shape, windowed, borderless or fullscreen.
-- Online races for 2 to 10 players (experimental), public or private with a code; after your
-  finish you watch the others ride to the line.
-- REVIVED SETTINGS in the game's own OPTIONS menu, a sharp font, Unlock All, the movies, memory
-  card saves, PCSX2 texture packs, mouse in the menus, Discord Rich Presence.
-- Controllers (Xbox, DualSense, DualShock 4, Switch Pro, 8BitDo and most others) and full
-  keyboard play, with your own keys and buttons (in the game or the launcher).
-- Automatic updates that never touch your settings or saves.
+## What's New in This Fork
 
-The full list and the known gaps: [docs/PLAYING.md](docs/PLAYING.md).
+### Already Done
+- **All 24 Race Tracks Unlocked in 3–4 Player Mode**  
+  You can now pick any of the 24 race tracks in 3–4 player mode, both in the main menu and in the pause menu (`NEW LEVEL`), without needing to change your save file.
+- **AI Racers in 3–4 Player Mode**  
+  You can now choose between `RACE` (with AI) and `RACE (no AI)` in 3–4 player Single Event. Empty spots on the starting line are filled with AI riders based on the track type:
+  - **Freeride:** 10 riders total
+  - **Technical Downhill:** 8 riders total
+  - **Mountain Cross:** 6 riders total
+- **Fixed 3–4 Player Start Line and Race Results**  
+  Human players are now placed properly at the start of the race, and AI riders who do not finish get accurate estimated times on the results screen.
 
-## Getting started
+---
 
-1. Download the installer `DownhillRevived-<version>-win-setup.exe` from the
-   [Releases](https://github.com/skuza-oss/downhill-revived/releases/latest) page and run it (no
-   administrator rights needed). It isn't code-signed, so SmartScreen may ask: **More info** >
-   **Run anyway**. Or take `DownhillRevived-<version>-win.zip` and unzip it into a folder you can
-   write to (not Program Files) for a portable copy.
-2. Start Downhill Revived and press PLAY.
-3. The first time, choose your `.iso` of the **USA disc (SCUS-97177)**. It is checked and
-   remembered.
+## Known Issues & Roadmap
 
-Mac and Linux (experimental): the `-mac-experimental.dmg` (drag the app to Applications) or the
-`-linux-experimental.AppImage` (one file, with the launcher's libraries inside; Steam Deck too),
-or their zips. None of the downloads is signed by a developer certificate:
-[docs/PLAYING.md](docs/PLAYING.md#installing) says how to allow them and where your files go. You
-need Windows 10/11 64-bit (or an Apple silicon Mac, or Linux with glibc 2.35+ and Vulkan) and a
-Direct3D 12 or Vulkan graphics card: minimum and recommended specs for every platform are in
-[docs/PLAYING.md](docs/PLAYING.md#system-requirements).
+Tracked on **[Trello](https://trello.com/b/o1cmVnPZ/downhill-revived-splitscreen)**:
 
-Android (experimental): the `-android-experimental.apk` for arm64 phones and tablets on Android 10
-or later (minimum: a Helio G80 / Snapdragon 680 class phone with 4 GB RAM), with touch controls;
-every online race, as on the PC. The release page says how to install it.
+### Known 4-Player Bugs
+- **4-Player Level Load Crashes** *(these work fine in 3-player mode)*:
+  - Red Pass, Utah (FR)
+  - Mount Quintanaroo, Peru (FR)
+  - Zorkovaska, Russia (MX)
+- **Mount Liddellroch (MX):** Visual glitch and freeze partway through the track in 4-player mode *(works in 3-player mode)*.
+- **Mount Midoule, Italy (MX):** Small gray triangle / light glitch on screen in 4-player mode.
+- **Mount Imasaki, Japan (FR):** Sometimes Player 1 has a see-through floor and invisible rider.
+- **Finish Screen Timing:** Need to check if the finish screen waits for all human players to cross the line in 2P, 3P, and 4P.
 
-## Legal notice
+### Planned Features
+- **Split-Screen Career & Arcade Modes:** Play Career, Super Career, and Arcade in local multiplayer.
+- **Local Career Points & Ending:** Keep track of points after each race and show the final leaderboard cutscene at the end.
+- **Skymap Toggle in 3–4P:** Add a setting to turn sky backgrounds back on in 3–4 player mode.
+- **Minimap with Player Markers (3–4P):** Show the track minimap and player positions in 3–4 player split-screen.
+- **Split-Time / Checkpoint UI:** Show time differences when players pass a checkpoint.
 
-- This is a fan project. It is not made, endorsed or supported by Sony Interactive
-  Entertainment, Incognito Entertainment or anyone who holds rights to the game.
-- This repository and its releases contain **no game data**: no disc image, no game executable
-  or data from it, no IOP modules, no textures, sound, music or movies, and no BIOS. `dhd.exe` is
-  the translated code only; at every start it reads the game's data from your disc image, after
-  checking it is the unchanged original.
-- To play you need your own dump of the USA disc. Other regions and modified images are not
-  supported (why: [docs/findings/100-other-releases.md](docs/findings/100-other-releases.md)).
-- The project sells nothing. Donations on Ko-fi are voluntary and unlock nothing: every release
-  is free and the same for everyone.
+---
 
-## Decompilation progress
+## Original Features (from Downhill Revived)
 
-<!-- progress:start -->
-| Region | What | Code matched | Functions |
-|---|---|---|---|
-| crt0 | startup code | 0.00% | 0 / 5 |
-| game | game code | 98.17% | 3439 / 3474 |
-| libgcc | compiler runtime (library, not decompiled) | 0.00% | 0 / 145 |
-| engine | engine (same toolchain as the game) | 92.76% | 1088 / 1119 |
-| sdk | Sony SDK + C/math libraries (not decompiled) | 0.00% | 0 / 802 |
-| handwritten | game/engine functions written in assembly (not decompilable) | 0.00% | 0 / 7 |
-| remnant | dead-strip leftovers of removed functions (not decompilable) | 0.00% | 0 / 138 |
-| **target** | **game + engine: everything there is to decompile** | **97.03%** | **4527 / 4593** |
-| **total** | whole executable, libraries included | **85.76%** | **4527 / 5690** |
-<!-- progress:end -->
+Everything from Skuza's Downhill Revived is still here:
+- Modern PC graphics (Direct3D 12, Vulkan, or Metal), 60+ fps (up to 240 fps), high resolution (1x–8x), and widescreen support.
+- `REVIVED SETTINGS` in the in-game `OPTIONS` menu, sharp text, Unlock All, movies, memory card saves, texture packs, mouse menu support, and Discord Rich Presence.
+- Works with most controllers (Xbox, DualSense, DualShock 4, Switch Pro, 8BitDo, etc.) and keyboard.
+- Online races for 2–10 players (experimental).
 
-A function counts only when a tool confirms its compiled bytes are identical to retail; what
-"matching" means and how it is checked: [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+Full feature list and guide: [docs/PLAYING.md](docs/PLAYING.md).
 
-## Building and contributing
+---
 
-Building needs the original game executable from your own disc; nothing here builds without it.
-How to build: [docs/BUILDING.md](docs/BUILDING.md). How to help (decompiling, port fixes,
-testing): [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+## Downloads & Building
 
-## Credits and licence
+I will add a **downloadable release** here once I finish adding the features I want.
 
-Built on the work of PCSX2, ps2sdk, SDL, wgpu, WABT, libmpeg2, OpenGOAL, splat, objdiff,
-decomp.me and many others: the full list is in [docs/CREDITS.md](docs/CREDITS.md).
+For now, you can build it from source (you will need your own **USA disc `.iso` / `SCUS-97177`**; no game files are included in this repo):
+1. Follow the build steps in [docs/BUILDING.md](docs/BUILDING.md).
+2. Select your USA `SCUS-97177` ISO the first time you start the game.
 
-[GPL-3.0-or-later](LICENSE). The original game, its data, names and trademarks belong to their
-owners and are not covered by this licence. Code adapted from other projects keeps its own
-notice (see [Credits](docs/CREDITS.md)).
+---
+
+## Legal Notice
+
+- This is an unofficial fan project. It is not made or supported by Sony Interactive Entertainment, Incognito Entertainment, or anyone who owns the rights to the game.
+- This repository has **no game files**: no disc image, no game code, no textures, no sound, no music, no movies, and no BIOS. You must use your own copy of the USA disc (`SCUS-97177`).
+- If you enjoy this port, please consider supporting **Skuza** on **[Ko-fi](https://ko-fi.com/skuza)**.
+
+---
+
+## Credits & Licence
+
+- Original port and decompilation by **Skuza** and contributors.
+- Built using PCSX2, ps2sdk, SDL, wgpu, WABT, libmpeg2, OpenGOAL, splat, objdiff, decomp.me, and others ([docs/CREDITS.md](docs/CREDITS.md)).
+- Licensed under **[GPL-3.0-or-later](LICENSE)**. The original game, its data, names, and trademarks belong to their owners.
