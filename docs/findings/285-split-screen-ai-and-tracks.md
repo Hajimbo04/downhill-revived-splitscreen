@@ -1,6 +1,7 @@
 # 285: 3-4 player split-screen: every race track and AI opponents
 
-Status: in progress
+Status: current
+Checked: 2026-12-06
 
 Branch `feat/split-screen-ai-and-tracks` from `main` 15f0cccc, started 2026-11-30.
 
@@ -46,6 +47,7 @@ two start gates, finding 166) and online rooms.
 - [x] 2026-11-30: audited all `x288 >= 3` / `< 3`, AI controller, start-grid, HUD and results sites
 - [x] 2026-11-30: patched `00193F38.c`, `001EB1D8.cpp`, `001B7198.cpp`, `0011AEC0.c` and `0019FE28.c` in `port/patches.py`
 - [x] 2026-12-05: patched `func_00147170` (`001460D0.c`) in `port/patches.py` to bound `team->xD08[4]` at 4 humans; verified 4P with AI on Red Pass FR, Mt. Quintanaroo FR, Zorkovaska MX and Mt. Liddellroch MX
+- [x] 2026-12-06: verified post-race finish UI across 2P, 3P and 4P (pops up after all human racers finish, matching PS2 retail) and clean 4P Mt. Midoule MX run
 
 ## Decisions
 
@@ -89,4 +91,4 @@ two start gates, finding 166) and online rooms.
 
 ## Result
 
-In progress.
+Done (`b5147255`, `28cfd4c5`). All 24 race tracks and AI opponents work in 3-4 player local split-screen without affecting 1-2 player state traces.

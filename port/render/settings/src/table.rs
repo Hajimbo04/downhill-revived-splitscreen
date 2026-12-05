@@ -158,6 +158,9 @@ pub const SETTINGS: &[Setting] = &[
     switch("vsync", "DHD_VSYNC", SWITCH, "1", "0"),
     switch("perf_counter", "DHD_PERF_COUNTER", SWITCH, "0", "0"),
     switch("unlock_all", "DHD_UNLOCK_ALL", SWITCH, "0", "0"),
+    // 3-4 player split-screen skymaps (port/patches_effects.py): retail skips func_00216690 at
+    // 3-4 viewports for PS2 hardware limits; on draws the skymap in every viewport. Live.
+    switch("split_skymap", "DHD_SPLIT_SKYMAP", SWITCH, "0", "0"),
     // The touch controls on phones (finding 141, port/hle/touch.c; the TOUCH CONTROLS pages): the
     // preset, the hand (left mirrors the controls and the HUD), steering by the stick, by tilt or by
     // a four-button D-pad (finding 214; an older dhd.ini has no line and keeps the stick), the size (auto:

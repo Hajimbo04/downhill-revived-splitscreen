@@ -19,7 +19,7 @@ port/patches.py's PATCHES (same entry kinds, same checks).
   and MSCNT words are VIF NOPs.
 """
 
-FX = 'extern int port_fx_shadows(void), port_fx_lens_flare(void), port_fx_particles(void);\n'
+FX = 'extern int port_fx_shadows(void), port_fx_lens_flare(void), port_fx_particles(void), port_fx_split_skymap(void);\n'
 
 
 def add(PATCHES):
@@ -57,3 +57,10 @@ def add(PATCHES):
          ('text', '    p6->x0=0x11000000; p6->x4=0x17000000; p6->x8=0; p6->xC=0x11000000;',
           '    p6->x0=0x11000000; p6->x4=0x17000000; p6->x8=0; p6->xC=0x11000000;\n'
           '    { extern void port_fx_haze_word(unsigned int *); port_fx_haze_word((unsigned int *)&p6->x4); }'))
+    # 3-4P skymaps: retail skips func_00216690 when func_0023D608() >= 3 (PS2 hardware limits);
+    # func_001589A8 already registers the skymap node for all 3-4 viewports via func_0023D0B0.
+    more('00215B68.c',
+         ('text', 'extern void func_00216690(int arg);',
+          'extern int port_fx_split_skymap(void);\nextern void func_00216690(int arg);'),
+         ('text', ' if(D_0029E200 && func_0023D608()<3) {',
+          ' if(D_0029E200 && (func_0023D608()<3 || port_fx_split_skymap())) {'))

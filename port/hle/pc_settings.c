@@ -67,7 +67,7 @@ void gs_present_options_apply(void);
 int texpack_available(void);          /* port/gs/texpack.c */
 void port_unlock_refresh(void);       /* patches_unlock.py: the lobby's rider statues follow Unlock All */
 
-enum { ROWS = 28, MAX_CHOICES = 16 };
+enum { ROWS = 29, MAX_CHOICES = 16 };
 
 /* A row: its label and dhd.ini key; the setting's variable, built-in value and choices come from
    setting_table (dhd_settings), the list from choices_build. */
@@ -81,7 +81,7 @@ typedef struct {
 } Row;
 
 enum { RESOLUTION, DISPLAY, SIZE, SHAPE, SCALING, WIDESCREEN, MOVIES, VIBRATION, DEAD_ZONE, PROMPTS, TEXTURES, FONT, RATE,
-       VSYNC, GRAPHICS_API, COUNTER, UNLOCK, NAMES, NATIVE_VU, PERFORMANCE, SHADOWS, FLARE, PARTICLES, LAUNCHER,
+       VSYNC, GRAPHICS_API, COUNTER, UNLOCK, SPLIT_SKYMAP, NAMES, NATIVE_VU, PERFORMANCE, SHADOWS, FLARE, PARTICLES, LAUNCHER,
        BRIGHTNESS, CONTRAST, SATURATION, GAMMA };
 static Row rows[ROWS] = {
     {"Resolution:", "scale", 0},
@@ -101,6 +101,7 @@ static Row rows[ROWS] = {
     {"Graphics API:", "graphics_api", 0},  /* Direct3D 12 or Vulkan, Windows only (port/gs/gpu_rust.c) */
     {"FPS & Ping:", "perf_counter", 1},
     {"Unlock All:", "unlock_all", 1},
+    {"3-4P Skymaps:", "split_skymap", 1},  /* patches_effects.py: draw the skymap in 3-4P split-screen */
     {"Player Names:", "names", 1},
     /* right above the Performance group (finding 194): the VU1 programs' batch loops drawn by the
        native renderer's shaders (port/hle/vu1_mesh.inc); live, read by the VU thread through
@@ -149,6 +150,7 @@ static int effect_on(HleEnv *env, const char *name)
 int port_fx_shadows(void) { static HleEnv env; return effect_on(&env, "DHD_SHADOWS"); }
 int port_fx_lens_flare(void) { static HleEnv env; return effect_on(&env, "DHD_LENS_FLARE"); }
 int port_fx_particles(void) { static HleEnv env; return effect_on(&env, "DHD_PARTICLES"); }
+int port_fx_split_skymap(void) { static HleEnv env; const char *v = hle_env(&env, "DHD_SPLIT_SKYMAP"); return v && atoi(v) != 0; }
 
 /* The heat haze's two textures (VU1 program 0x29C0 in the two packets func_00237918 makes once a
    race, each starting it with MSCAL and continuing it with MSCNT): those four words, set to VIF
@@ -241,7 +243,7 @@ enum { TAB_DISPLAY, TAB_GRAPHICS, TAB_CONTROLS, TAB_ONLINE, TAB_GAME, TABS };
 static const char *const tab_labels[TABS] = {"Display", "Graphics", "Controls", "Online", "Game"};
 static const int row_tab[ROWS] = {TAB_GRAPHICS, TAB_DISPLAY, TAB_DISPLAY, TAB_DISPLAY, TAB_GRAPHICS,
     TAB_DISPLAY, TAB_GAME, TAB_CONTROLS, TAB_CONTROLS, TAB_CONTROLS, TAB_GRAPHICS, TAB_GRAPHICS,
-    TAB_DISPLAY, TAB_DISPLAY, TAB_DISPLAY, TAB_DISPLAY, TAB_GAME, TAB_ONLINE, TAB_GRAPHICS, TAB_GRAPHICS, TAB_GRAPHICS,
+    TAB_DISPLAY, TAB_DISPLAY, TAB_DISPLAY, TAB_DISPLAY, TAB_GAME, TAB_GAME, TAB_ONLINE, TAB_GRAPHICS, TAB_GRAPHICS, TAB_GRAPHICS,
     TAB_GRAPHICS, TAB_GRAPHICS, TAB_GAME,
     TAB_DISPLAY, TAB_DISPLAY, TAB_DISPLAY, TAB_DISPLAY};  /* the picture rows: their screen, from Display */
 static int tab, visible[ROWS], tabs[TABS], tab_count;
@@ -537,6 +539,7 @@ static void page_update(MenuPage *p, int cursor)  /* the hint for the row (the l
     else if (r == &rows[SHADOWS]) p->hint = "The riders' shadows and the glow around the sun";
     else if (r == &rows[FLARE]) p->hint = "The rings across the picture from the sun";
     else if (r == &rows[PARTICLES]) p->hint = "Dust, dirt, spray and heat haze";
+    else if (r == &rows[SPLIT_SKYMAP]) p->hint = "Draw the sky in 3-4 player split-screen";
     else if (r == &rows[BRIGHTNESS]) p->hint = "A lighter or darker picture";
     else if (r == &rows[CONTRAST]) p->hint = "More or less difference between light and dark";
     else if (r == &rows[SATURATION]) p->hint = "Stronger or paler colors";
