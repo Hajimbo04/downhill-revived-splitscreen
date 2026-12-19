@@ -179,6 +179,12 @@ pub const SETTINGS: &[Setting] = &[
     choice("split_finish_timer", "DHD_SPLIT_FINISH_TIMER",
            &[c("0", "Off"), c("10", "10s"), c("15", "15s"), c("20", "20s"), c("25", "25s"),
              c("30", "30s"), c("35", "35s"), c("40", "40s"), c("45", "45s")], "30", "0"),
+    // Local multiplayer player names (finding 291, port/hle/local_names.c): persistent P1-P4
+    // names (A-Z, 0-9, max 12 chars); empty falls back to P1-P4.
+    text("local_name_1", "DHD_LOCAL_NAME_1"),
+    text("local_name_2", "DHD_LOCAL_NAME_2"),
+    text("local_name_3", "DHD_LOCAL_NAME_3"),
+    text("local_name_4", "DHD_LOCAL_NAME_4"),
     // The touch controls on phones (finding 141, port/hle/touch.c; the TOUCH CONTROLS pages): the
     // preset, the hand (left mirrors the controls and the HUD), steering by the stick, by tilt or by
     // a four-button D-pad (finding 214; an older dhd.ini has no line and keeps the stick), the size (auto:

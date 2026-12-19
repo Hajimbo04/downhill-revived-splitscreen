@@ -315,6 +315,7 @@ out of date). New findings: copy `TEMPLATE.md` to the next free number on the la
 | 288 | [3-4 player split-screen lens flare](288-split-screen-lens-flare.md) | current |  |
 | 289 | [3-4 player split-screen bottle throw target flash (dynamic rider lighting)](289-split-screen-bottle-target-lighting.md) | current |  |
 | 290 | [Local multiplayer post-finish countdown timer](290-split-screen-finish-countdown.md) | current |  |
+| 291 | [Local multiplayer player names (entry UI & overhead HUD)](291-local-mp-names.md) | current |  |
 | 075 | no file: the portable-core plan was numbered 075 on its branch and merged as 081 | renumbered | see 081 |
 | 113 | no file: the delta-time clock work was numbered 113 on its branch; the mixer's VBLANK time is in 139 | renumbered | see 139 |
 <!-- index:end -->

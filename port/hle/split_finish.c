@@ -7,6 +7,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include "local_names.h"
 
 extern char D_00398C40[];  /* x5BE4: pause state */
 extern char D_004B25A0[];  /* x10C: mode, x288: human count */
@@ -103,7 +104,7 @@ void port_split_finish_hud(int view)
     if (finished > 1) {
         snprintf(who, sizeof who, "%d FINISHED", finished);
     } else {
-        snprintf(who, sizeof who, "P%d FINISHED", first_player + 1);
+        snprintf(who, sizeof who, "%.12s FINISHED", port_local_player_name(first_player));
     }
     snprintf(text, sizeof text, "%s - %d:%02d", who, left / 60, left % 60);
     hud_text(view, vw, vh, 16, 1, 128, 128, 128, text);

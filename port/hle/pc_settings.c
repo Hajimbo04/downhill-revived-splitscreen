@@ -36,6 +36,7 @@
    Reset Picture, all four back to neutral (today's picture). Triangle goes back to the Display tab
    with what was chosen; the page's own Triangle (PC) still puts the opened values back. */
 #include "hle.h"
+#include "local_names.h"
 #include "../runtime/portable.h"
 #include "menu_page.h"
 #include "../include/fps.h"
@@ -330,18 +331,20 @@ static int locked(const Row *r)
 }
 
 static MenuPage page;
-enum { CONTROLS = 4, PICTURE = 5 };  /* the screens of controls_settings.c and Brightness & Color */
-static int screen;          /* 0 the PC settings, 1-3 TOUCH CONTROLS, CONTROLS, PICTURE */
+enum { CONTROLS = 4, PICTURE = 5, LOCAL_NAMES = 6, LOCAL_NAME_EDIT = 7 };  /* sub-screens */
+static int screen;          /* 0 PC settings, 1-3 TOUCH, 4 CONTROLS, 5 PICTURE, 6-7 LOCAL NAMES */
 static int picture_row = -1;  /* the Brightness & Color row on Display, -1 when not shown */
 static int reset_row = -1;    /* PICTURE's Reset Picture row */
 static int touch_row = -1;  /* the Touch Controls row, -1 without touch */
 static int controls_row = -1;  /* the Controls row, -1 when the host doesn't offer it */
+static int local_names_row = -1;  /* the Local Player Names row on Game */
 
 static const char *page_title(void)
 {
     const char *touch = host_getenv("DHD_TOUCH");
     if (screen == CONTROLS) return controls_settings_title();
     if (screen == PICTURE) return "BRIGHTNESS & COLOR";
+    if (screen == LOCAL_NAMES || screen == LOCAL_NAME_EDIT) return local_names_title(screen == LOCAL_NAME_EDIT);
     if (screen) return touch_settings_title(screen);
     return touch && !strcmp(touch, "android") ? "SETTINGS" : "REVIVED SETTINGS";
 }
@@ -477,6 +480,7 @@ static void page_build(MenuPage *p)
     p->rows_last = screen ? 0 : 166;
     p->footer = NULL;
     if (screen == CONTROLS) { controls_settings_build(p); return; }
+    if (screen == LOCAL_NAMES || screen == LOCAL_NAME_EDIT) { local_names_build(p, screen == LOCAL_NAME_EDIT); return; }
     if (screen && screen != PICTURE) { touch_settings_build(p, screen); return; }
     shown_count = 0;
     int pictures = 0;
@@ -498,13 +502,14 @@ static void page_build(MenuPage *p)
         menu_of_row[shown[i]] = at;
         format(&rows[shown[i]]);
     }
-    picture_row = reset_row = -1;
+    picture_row = reset_row = local_names_row = -1;
     if (screen == PICTURE) {
         reset_row = menu_page_row(p, "Reset Picture", 1);
         controls_row = touch_row = -1;
         return;
     }
     if (tabs[tab] == TAB_DISPLAY && pictures) picture_row = menu_page_row(p, "Brightness & Color", 1);
+    if (tabs[tab] == TAB_GAME) local_names_row = menu_page_row(p, "Local Player Names", 1);
     const char *list = host_getenv("DHD_PC_SETTINGS_ROWS");
     controls_row = tabs[tab] == TAB_CONTROLS && (!list || listed(list, "DHD_KEYBOARD")) ? menu_page_row(p, "Controls", 1) : -1;
     const char *touch = host_getenv("DHD_TOUCH");
@@ -514,6 +519,13 @@ static void page_build(MenuPage *p)
 static void page_update(MenuPage *p, int cursor)  /* the hint for the row (the legend stays) */
 {
     if (screen == CONTROLS) { controls_settings_update(p, cursor); return; }
+    if (screen == LOCAL_NAMES || screen == LOCAL_NAME_EDIT) {
+        if (local_names_update(p, screen == LOCAL_NAME_EDIT, cursor)) {
+            screen = LOCAL_NAMES;
+            menu_page_rebuild_at(p, local_names_slot());
+        }
+        return;
+    }
     if (screen && screen != PICTURE) { touch_settings_update(p, screen, cursor); return; }
     unsigned held = 0;
     for (int player = 0; player < 2; player++) {
@@ -534,6 +546,7 @@ static void page_update(MenuPage *p, int cursor)  /* the hint for the row (the l
     p->hint = NULL;
     if (cursor >= 0 && cursor == controls_row) p->hint = "Your keys and controller buttons";
     if (cursor >= 0 && cursor == picture_row) p->hint = "Brightness, contrast, saturation and gamma";
+    if (cursor >= 0 && cursor == local_names_row) p->hint = "Custom P1-P4 names for local split-screen";
     if (cursor >= 0 && cursor == reset_row) p->hint = "All four back to normal";
     if (r && locked(r)) {
         snprintf(hint, sizeof hint, "Set by %s outside the game", r == &rows[SIZE] ? "DHD_WINDOW_WIDTH" : r->env);
@@ -582,6 +595,19 @@ static int picture_entry(void)
 
 static void page_back(MenuPage *p)  /* Triangle: the values the page opened with, close */
 {
+    if (screen == LOCAL_NAMES || screen == LOCAL_NAME_EDIT) {
+        int r = local_names_back(p, screen == LOCAL_NAME_EDIT);
+        if (r == 1) return;
+        if (r == 0) {
+            screen = LOCAL_NAMES;
+            menu_page_rebuild_at(p, local_names_slot());
+            return;
+        }
+        screen = 0;
+        menu_play("S_BACK");
+        menu_page_rebuild_at(p, local_names_row >= 0 ? local_names_row : 0);
+        return;
+    }
     if (screen) {  /* TOUCH CONTROLS, CONTROLS and PICTURE save as they go: back to the PC settings, on their row */
         int row = screen == CONTROLS ? controls_row : screen == PICTURE ? picture_entry() : touch_row;
         screen = 0;
@@ -609,6 +635,7 @@ static void page_back(MenuPage *p)  /* Triangle: the values the page opened with
 static void page_step(MenuPage *p, int index, int step)
 {
     if (screen == CONTROLS) controls_settings_change(p, index, step);
+    else if (screen == LOCAL_NAMES || screen == LOCAL_NAME_EDIT) local_names_step(p, screen == LOCAL_NAME_EDIT, index, step);
     else if (screen && screen != PICTURE) touch_settings_change(p, screen, index, step);
     else change(index, step);  /* the PC settings and Brightness & Color: rows[] */
 }
@@ -619,6 +646,15 @@ static void page_right(MenuPage *p, int index) { page_step(p, index, 1); }
 static void page_accept(MenuPage *p, int index)
 {
     if (screen == CONTROLS) { controls_settings_accept(p, index); return; }
+    if (screen == LOCAL_NAMES || screen == LOCAL_NAME_EDIT) {
+        int editing = screen == LOCAL_NAME_EDIT;
+        int next = local_names_accept(p, editing, index);
+        if (next != editing) {
+            screen = next ? LOCAL_NAME_EDIT : LOCAL_NAMES;
+            menu_page_rebuild_at(p, next ? 0 : local_names_slot());
+        }
+        return;
+    }
     if (screen == PICTURE) {  /* Reset Picture; elsewhere keep: back to Display, on Brightness & Color */
         menu_play("S_SELECT");
         if (index == reset_row) {
@@ -639,6 +675,13 @@ static void page_accept(MenuPage *p, int index)
         menu_play("S_SELECT");
         controls_settings_open();
         screen = CONTROLS;
+        menu_page_rebuild_at(p, 0);
+        return;
+    }
+    if (!screen && local_names_row >= 0 && index == local_names_row) {
+        menu_play("S_SELECT");
+        local_names_open();
+        screen = LOCAL_NAMES;
         menu_page_rebuild_at(p, 0);
         return;
     }
@@ -744,6 +787,7 @@ void port_pc_settings(void)
     }
     for (int i = 0; i < ROWS; i++) rows[i].opened = rows[i].selected;
     menu_page_run(&page);
+    local_names_close();
 }
 
 /* OPTIONS' rows (patched func_001F0160): row 0 is this page; the game's table has an unused
