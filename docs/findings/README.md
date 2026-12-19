@@ -317,6 +317,7 @@ out of date). New findings: copy `TEMPLATE.md` to the next free number on the la
 | 290 | [Local multiplayer post-finish countdown timer](290-split-screen-finish-countdown.md) | current |  |
 | 291 | [Local multiplayer player names (entry UI & overhead HUD)](291-local-mp-names.md) | current |  |
 | 292 | [Local multiplayer player names on results & leaderboard screens](292-local-mp-results-names.md) | current |  |
+| 293 | [Split-screen Career & Arcade modes with Grand Prix standings and podium cutscene](293-split-screen-career-arcade.md) | in progress |  |
 | 075 | no file: the portable-core plan was numbered 075 on its branch and merged as 081 | renumbered | see 081 |
 | 113 | no file: the delta-time clock work was numbered 113 on its branch; the mixer's VBLANK time is in 139 | renumbered | see 139 |
 <!-- index:end -->

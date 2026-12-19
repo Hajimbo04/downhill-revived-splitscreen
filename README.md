@@ -13,7 +13,7 @@ In the original PS2 version of *Downhill Domination*, playing with friends on th
 - **2-player Arcade** only had **13 maps**, so you could not play the full game together.
 - **3–4 player split-screen** only had **5 tracks**, **no AI racers**, and no Career or Arcade modes.
 
-I made this fork so you can play the **full game in local split-screen** with friends and family—with all race tracks, full AI opponents, and (planned) local Career and Arcade modes.
+I made this fork so you can play the **full game in local split-screen** with friends and family—with all race tracks, full AI opponents, and local Career and Arcade modes.
 
 ---
 
@@ -33,6 +33,16 @@ I made this fork so you can play the **full game in local split-screen** with fr
   Added a live `3-4P Skymaps` toggle under `OPTIONS → REVIVED SETTINGS → Game` (`split_skymap`) to draw sky backgrounds in 3–4 player split-screen (disabled on PS2 due to hardware limits).
 - **Vertical Track Minimap & Matching Overhead Arrows in 3–4 Player Mode**  
   Added a slim vertical start-to-finish progress bar along the center seam with single-square color-coded markers for P1 (blue), P2 (red), P3 (yellow), P4 (green) and smaller gray squares for AI riders, plus a live `3-4P Minimap` toggle under `REVIVED SETTINGS → Game` (`split_minimap`, on by default). Also fixed 3–4P overhead player arrows so each player keeps their matching color even when AI riders are ahead.
+- **Split-Time / Checkpoint Delta UI in 3–4 Player Mode**  
+  Re-enabled the retail 4-row checkpoint split-time board in 3–4 player quadrants, with a live `3-4P Split Times` toggle under `REVIVED SETTINGS → Game` (`split_delta`, on by default).
+- **Lens Flare & Bottle Throw Target Flash in 3–4 Player Mode**  
+  Re-enabled sun and pickup/particle lens flares (with a live `3-4P Lens Flare` toggle under `REVIVED SETTINGS → Game`, `split_lens_flare`, on by default) and restored the red blinking bottle throw target indicator and dynamic rider lighting in 3–4 player split-screen.
+- **Post-Finish Countdown Timer for Remaining Players**  
+  Added a configurable `Finish Timer` (`Off` or `10s`–`45s`, default `30s`) under `REVIVED SETTINGS → Game` (`split_finish_timer`) for 2–4 player split-screen so races wrap up cleanly after the first human crosses the finish line.
+- **Local Multiplayer Player Names (Entry, Overhead HUD & Results)**  
+  Added persistent P1–P4 custom names (`local_name_1`..`local_name_4`) editable under `REVIVED SETTINGS → Game → Local Player Names` (`P1`–`P4` fallback), color-coded overhead HUD labels, and player-colored names on Standard Race Results, Mosh Pit Combat Results, Career Standings, Dual Slalom Results, and the Starting Lineup.
+- **Split-Screen Career & Arcade Modes with Grand Prix Standings & Podium** *(initial WIP)*  
+  Added a `CAREER / ARCADE` setup screen in the 2P–4P Multiplayer menu supporting Super Career (24), Arcade (13), Freeride (7), Mountain Cross (7), Technical Downhill (7), and Freestyle (6, competitive trick battle) with toggleable AI, `Start At` race selection, Grand Prix scoring, a cumulative Tour Standings screen, and the retail podium ending cutscene.
 
 ---
 
@@ -41,13 +51,12 @@ I made this fork so you can play the **full game in local split-screen** with fr
 Tracked on **[Trello](https://trello.com/b/o1cmVnPZ/downhill-revived-splitscreen)**:
 
 ### Known 4-Player Bugs
-*(No open 4-player crashes or bugs.)*
+*(No open 4-player crashes or bugs; a few minor HUD alignment/overlap quirks are tracked on the board.)*
 
 ### Planned Features
-- **Split-Time / Checkpoint Delta UI** *(in progress)*: Show a time difference popup when players pass a checkpoint.
-- **Local Multiplayer Player Names:** Custom player names in local split-screen (entry, overhead HUD, post-race results, and Career leaderboard).
-- **Split-Screen Career & Arcade Modes:** Play Career, Super Career, and Arcade in local multiplayer.
-- **Local Career Points & Ending:** Keep track of points after each race and show the final leaderboard cutscene at the end.
+- **Split-Screen Career Polish:** Smooth out edge cases and UX details across 2P–4P Career & Arcade tours.
+- **Split-Screen Career Save / Resume (v2):** Optional persistent session save (`mp_career.dat`) to resume long tours across sessions without affecting PS2 memory card saves.
+- **Split-Screen Career Money, Bike Shop & Ranks (Future):** Explore optional per-player cash, upgrades, and racer ranks in local multiplayer.
 
 ---
 

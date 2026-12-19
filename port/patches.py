@@ -1059,5 +1059,396 @@ PATCHES['unsorted/0016C0C8.c'] = PATCHES.get('unsorted/0016C0C8.c', []) + [
      'extern void port_loop_frame(int);\nextern void hle_online_loop_frame(void);\n'
      'void func_0016C0C8(Obj *obj)\n{\n    port_loop_frame(1);\n    hle_online_loop_frame();'),
 ]
+# Split-screen Career & Arcade modes with Grand Prix standings & podium cutscene (finding 293,
+# port/hle/split_career.c): offline 2P-4P tours across Super Career (24), Arcade (13), Freeride (7),
+# Mountain Cross (7), Technical Downhill (7), and Freestyle (6, competitive trick battle), with
+# Option C setup page, RAM-only session state (never touches D_004225A0), P1 Grand Prix points,
+# cumulative standings screen, and retail podium ending cutscene. 1P and online stay untouched.
+_SC_DECLS_C = (
+    'extern int port_split_career_active(void);\n'
+    'extern int port_split_career_podium_active(void);\n'
+    'extern int port_split_career_podium_count(void);\n'
+    'extern int port_split_career_race_index(void);\n'
+    'extern int port_split_career_total_races(void);\n'
+    'extern int port_split_career_track(void);\n'
+    'extern int port_split_career_next_track(void);\n'
+    'extern int port_split_career_points(int);\n'
+    'extern void port_split_career_reset(void);\n'
+    'extern void port_split_career_prepare_race(void *);\n'
+    'extern void port_split_career_on_restart(void);\n'
+    'extern void port_split_career_on_finish_trigger(void);\n'
+    'extern void port_split_career_score_race(void);\n'
+    'extern void port_split_career_after_results(void);\n'
+    'extern void port_split_career_podium_hud(void);\n'
+)
+_SC_DECLS_CPP = 'extern "C" {\n' + _SC_DECLS_C + '}\n'
+
+# Front-end Multiplayer Mode Menu (func_001EDD28) and Main Menu init (func_001EC398).
+PATCHES['unsorted/001EB1D8.cpp'] += [
+    ('text', 'void func_001EC398__c3(Screen__c3 *screen)\n{',
+     'extern void port_split_career_reset(void);\n'
+     'void func_001EC398__c3(Screen__c3 *screen)\n{\n    port_split_career_reset();'),
+    ('text', 'void func_001EDD28__c6(void)\n{',
+     'extern char *port_split_career_mp_label(char *, int);\n'
+     'extern int port_split_career_setup_menu(void);\n'
+     'extern void port_split_career_reset(void);\n'
+     'static int port_mp_row;\n'
+     'void func_001EDD28__c6(void)\n{'),
+    ('text', '    if (D_004B25A0__c6.x288 == 2) {\n'
+             '        func_001F7420__c6(&D_004C6D08__c6, 11, 16, 0, 5, 0, disabled, 6);\n'
+             '    } else {\n'
+             '        func_001F7420__c6(&D_004C6D08__c6, 11, 16, 0, 2, 0, disabled, 6);\n'
+             '    }',
+     '    if (D_004B25A0__c6.x288 == 2) {\n'
+     '        func_001F7420__c6(&D_004C6D08__c6, 11, 16, 0, 5, port_mp_row, disabled, 6);\n'
+     '    } else {\n'
+     '        if (port_mp_row > 3) port_mp_row = 0;\n'
+     '        func_001F7420__c6(&D_004C6D08__c6, 11, 16, 0, 3, port_mp_row, disabled, 6);\n'
+     '    }'),
+    ('text', '            func_001F5EE8__c6(0, 0, 0, 530, 85 + index * 15, D_0029E060__c6[index + 1], 192);\n'
+             '        } else if (index == D_004C6D08__c6.x10) {\n'
+             '            func_001F5EE8__c6(0, 1, 2, 530, 85 + index * 15, D_0029E060__c6[index + 1], 255);\n'
+             '        } else {\n'
+             '            func_001F5EE8__c6(0, 0, 1, 530, 85 + index * 15, D_0029E060__c6[index + 1], 255);',
+     '            func_001F5EE8__c6(0, 0, 0, 530, 85 + index * 15, port_split_career_mp_label(D_0029E060__c6[index + 1], index), 192);\n'
+     '        } else if (index == D_004C6D08__c6.x10) {\n'
+     '            func_001F5EE8__c6(0, 1, 2, 530, 85 + index * 15, port_split_career_mp_label(D_0029E060__c6[index + 1], index), 255);\n'
+     '        } else {\n'
+     '            func_001F5EE8__c6(0, 0, 1, 530, 85 + index * 15, port_split_career_mp_label(D_0029E060__c6[index + 1], index), 255);'),
+    ('text', '        PlayMenuSelectLegacy(&D_004C6D08__c6);\n        D_0029DEEC__c6 = D_0029DED8__c6;',
+     '        PlayMenuSelectLegacy(&D_004C6D08__c6);\n        port_mp_row = D_004C6D08__c6.x10;\n        D_0029DEEC__c6 = D_0029DED8__c6;'),
+    ('text', '        case 3:\n'
+             '            D_004B25A0__c6.xb178 = 1;\n'
+             '            D_004B25A0__c6.x10C = 4;\n'
+             '            D_004B25A0__c6.x110 = 1;\n'
+             '            D_004B25A0__c6.x114 = 0;\n'
+             '            break;',
+     '        case 3:\n'
+     '            func_001F57D0__c6(0x2329, 0);\n'
+     '            if (port_split_career_setup_menu()) {\n'
+     '                D_004B25A0__c6.xb178 = 1;\n'
+     '                D_004B25A0__c6.x110 = 1;\n'
+     '                D_004B25A0__c6.x114 = 0;\n'
+     '            } else {\n'
+     '                twoPlayer = 0;\n'
+     '            }\n'
+     '            func_001F57D0__c6(0x2329, 1);\n'
+     '            break;'),
+    ('text', '            if (D_003F53FC__c6[0]) {\n                int tmp;',
+     '            if (D_003F53FC__c6[0]) {\n                port_split_career_reset();\n                int tmp;'),
+    ('text', '        PlayMenuBackLegacy(&D_004C6D08__c6);\n        func_001F57D0__c6(0x2329, 1);',
+     '        PlayMenuBackLegacy(&D_004C6D08__c6);\n        port_mp_row = 0;\n        port_split_career_reset();\n        func_001F57D0__c6(0x2329, 1);'),
+]
+
+# Race load & restart hooks (001B7198.cpp, 0015C990.c).
+PATCHES['unsorted/001B7198.cpp'] += [
+    ('text', 'extern void func_001B74E8(void *);',
+     'extern void func_001B74E8(void *);\nextern void port_split_career_prepare_race(void *);'),
+    ('text', '    func_001B70F0(game);\n',
+     '    port_split_career_prepare_race(game);\n    func_001B70F0(game);\n'),
+]
+PATCHES['unsorted/0015C990.c'] = PATCHES.get('unsorted/0015C990.c', []) + [
+    ('text', 'void func_0015C990(void) {',
+     'extern void port_split_career_on_restart(void);\nvoid func_0015C990(void) {\n    port_split_career_on_restart();'),
+]
+
+# Retail career progress, track lookup, and points helpers: redirect to RAM tour state when active
+# so D_004225A0 + 0x11A88 (only valid for x10C >= 4) is never touched.
+PATCHES['unsorted/00194A10.c'] = PATCHES.get('unsorted/00194A10.c', []) + [
+    ('text', 'signed char func_00194A10(char *base, int index) {',
+     _SC_DECLS_C + 'signed char func_00194A10(char *base, int index) {\n'
+     '    if (port_split_career_active()) return (signed char)port_split_career_race_index();'),
+]
+PATCHES['unsorted/00194C80.c'] = PATCHES.get('unsorted/00194C80.c', []) + [
+    ('text', 'int func_00194C80(Entry *entries, int index)\n{',
+     _SC_DECLS_C + 'int func_00194C80(Entry *entries, int index)\n{\n'
+     '    if (port_split_career_active()) return port_split_career_race_index();'),
+]
+PATCHES['unsorted/00194968.c'] = PATCHES.get('unsorted/00194968.c', []) + [
+    ('text', 'int func_00194968(int obj, int index) {',
+     _SC_DECLS_C + 'int func_00194968(int obj, int index) {\n'
+     '    if (port_split_career_active()) return port_split_career_track();'),
+]
+PATCHES['unsorted/00194C48.c'] = PATCHES.get('unsorted/00194C48.c', []) + [
+    ('text', 'int func_00194C48(struct Entry *entries)\n{',
+     _SC_DECLS_C + 'int func_00194C48(struct Entry *entries)\n{\n'
+     '    if (port_split_career_active()) return port_split_career_track();'),
+]
+PATCHES['unsorted/00194940.c'] = PATCHES.get('unsorted/00194940.c', []) + [
+    ('text', 'int func_00194940(char *base, int index) {',
+     _SC_DECLS_C + 'int func_00194940(char *base, int index) {\n'
+     '    if (port_split_career_active()) return 12;'),
+]
+PATCHES['unsorted/001947B0.c'] = PATCHES.get('unsorted/001947B0.c', []) + [
+    ('text', 'int func_001947B0(int obj)\n{',
+     _SC_DECLS_C + 'int func_001947B0(int obj)\n{\n'
+     '    if (port_split_career_active()) return port_split_career_race_index() + 1 >= port_split_career_total_races();'),
+]
+PATCHES['unsorted/00194898.c'] = PATCHES.get('unsorted/00194898.c', []) + [
+    ('text', 'void func_00194898(void *obj) {',
+     _SC_DECLS_C + 'void func_00194898(void *obj) {\n'
+     '    if (port_split_career_active()) return;'),
+]
+PATCHES['unsorted/00194430.c'] = PATCHES.get('unsorted/00194430.c', []) + [
+    ('text', 'int func_00194430(void *obj, int count, int arg)\n{',
+     _SC_DECLS_C + 'int func_00194430(void *obj, int count, int arg)\n{\n'
+     '    if (port_split_career_active()) return port_split_career_points(count);'),
+]
+
+# Loading screen (0014DE90.c): suppress 1P Qualifying/Final-1st gates and display Race/Course X of Y.
+PATCHES['unsorted/0014DE90.c'] = PATCHES.get('unsorted/0014DE90.c', []) + [
+    ('text', 'extern int func_001822D8(int);',
+     'extern int func_001822D8(int);\n' + _SC_DECLS_C),
+    ('text', '        if (s3 == e->x0) {',
+     '        if (port_split_career_active()) {\n'
+     '            func_0020FB80(0, 0x140, 0x120, -0x70, -0x20);\n'
+     '            func_00254D68(buf, D_004B25A0.x10C == 5 ? "Course %d of %d" : "Race %d of %d", s3 + 1, port_split_career_total_races());\n'
+     '            goto disp_done;\n'
+     '        }\n'
+     '        if (s3 == e->x0) {'),
+]
+
+# Freestyle Career (x10C == 5) in 2P-4P: skip 1P-only checklist init/HUD (0016BC98.c, 00176ED8.c).
+PATCHES['unsorted/0016BC98.c'] = PATCHES.get('unsorted/0016BC98.c', []) + [
+    ('text', '    if (D_004B25A0.x10C == 5) {\n        func_00168DB0(D_003985B0);\n    }',
+     '    if (D_004B25A0.x10C == 5) {\n        extern int port_split_career_active(void);\n'
+     '        if (!port_split_career_active()) func_00168DB0(D_003985B0);\n    }'),
+]
+PATCHES['unsorted/00176ED8.c'] += [
+    ('text', '                } else if (D_004B25A0.x10C == 5 &&\n'
+             '                           (unsigned)(D_0043EEC0.x488 - 2) < 3) {\n'
+             '                    func_0017A0E0(obj);',
+     '                } else if (D_004B25A0.x10C == 5 &&\n'
+     '                           (unsigned)(D_0043EEC0.x488 - 2) < 3) {\n'
+     '                    extern int port_split_career_active(void);\n'
+     '                    if (!port_split_career_active()) func_0017A0E0(obj);'),
+]
+
+# Rider finish handler (0019F9B0.c) & finish banner (0017A678.cpp).
+PATCHES['unsorted/0019F9B0.c'] += [
+    ('text', 'extern int hle_online_race_end(int);',
+     'extern int hle_online_race_end(int);\n' + _SC_DECLS_C),
+    ('text', '    if (GS()->x10c != 5) {\n        func_001E5328(ctx + 0x6610);\n    }',
+     '    if (GS()->x10c != 5 || port_split_career_active()) {\n        func_001E5328(ctx + 0x6610);\n    }'),
+    ('text', '                if (GS()->x110 == 1) {\n'
+             '                    func_00194898(D_004225A0);\n'
+             '                    func_0014E460(&D_00381CF0[GS()->x10c]);\n'
+             '                }',
+     '                if (GS()->x110 == 1) {\n'
+     '                    if (port_split_career_active()) {\n'
+     '                        port_split_career_on_finish_trigger();\n'
+     '                    } else {\n'
+     '                        func_00194898(D_004225A0);\n'
+     '                        func_0014E460(&D_00381CF0[GS()->x10c]);\n'
+     '                    }\n'
+     '                }'),
+    ('text', '        } else if (obj->x44 >= mode) {\n'
+             '            func_001B45F8(D_004B1F40, 1, time * 60);\n'
+             '        }',
+     '        } else if (obj->x44 >= mode) {\n'
+     '            func_001B45F8(D_004B1F40, 1, time * 60);\n'
+     '            if (port_split_career_active()) port_split_career_on_finish_trigger();\n'
+     '        }'),
+]
+PATCHES['unsorted/0017A678.cpp'] += [
+    ('text', 'extern "C" int func_00194968(SaveData *, int);',
+     'extern "C" int func_00194968(SaveData *, int);\n' + _SC_DECLS_CPP),
+    ('text', '                } else if (func_0014EA70(&D_00381CF0[D_004B25A0.x10C])) {\n'
+             '                    if (D_004B25A0.x288 == 2) {\n'
+             '                        value = func_00194968(&D_004225A0, D_004B25A0.x10C);\n'
+             '                    } else {\n'
+             '                        value = func_00194C48(D_004225A0.getProfile((D_004B25A0.x290 >> 5) - 1));\n'
+             '                    }',
+     '                } else if (func_0014EA70(&D_00381CF0[D_004B25A0.x10C])) {\n'
+     '                    if (port_split_career_active()) {\n'
+     '                        value = port_split_career_next_track();\n'
+     '                    } else if (D_004B25A0.x288 == 2) {\n'
+     '                        value = func_00194968(&D_004225A0, D_004B25A0.x10C);\n'
+     '                    } else {\n'
+     '                        value = func_00194C48(D_004225A0.getProfile((D_004B25A0.x290 >> 5) - 1));\n'
+     '                    }'),
+    ('text', '                } else {\n'
+             '                    if (D_004B25A0.x288 == 2) {\n'
+             '                        value = func_00194968(&D_004225A0, D_004B25A0.x10C);\n'
+             '                    } else {\n'
+             '                        value = func_00194C48(D_004225A0.getProfile((D_004B25A0.x290 >> 5) - 1));\n'
+             '                    }',
+     '                } else {\n'
+     '                    if (port_split_career_active()) {\n'
+     '                        value = port_split_career_next_track();\n'
+     '                    } else if (D_004B25A0.x288 == 2) {\n'
+     '                        value = func_00194968(&D_004225A0, D_004B25A0.x10C);\n'
+     '                    } else {\n'
+     '                        value = func_00194C48(D_004225A0.getProfile((D_004B25A0.x290 >> 5) - 1));\n'
+     '                    }'),
+]
+
+# Post-race results: skip 1P career save writes (001A3220.c) and cash rewards UI (001A22D8.c).
+PATCHES['unsorted/001A3220.c'] = PATCHES.get('unsorted/001A3220.c', []) + [
+    ('text', '            if (mode->x110 == type) {\n'
+             '                prev = func_001FA168(D_004C8508, pos, (r->x796C >> 5) - 1);\n'
+             '                func_00194CF0(t, delta, r->u7998, pos, prev + (int)sub->xC);\n'
+             '            }',
+     '            if (mode->x110 == type) {\n'
+     '                extern int port_split_career_active(void);\n'
+     '                if (!port_split_career_active()) {\n'
+     '                    prev = func_001FA168(D_004C8508, pos, (r->x796C >> 5) - 1);\n'
+     '                    func_00194CF0(t, delta, r->u7998, pos, prev + (int)sub->xC);\n'
+     '                }\n'
+     '            }'),
+]
+PATCHES['unsorted/001A22D8.c'] = PATCHES.get('unsorted/001A22D8.c', []) + [
+    ('text', '        func_00254D68(text, D_0028E750, p->x158 + p->x15C);\n'
+             '        if (D_004B2828[0] >= 2) {\n'
+             '            func_0020F9F0(0, D_003F52F0[0], 0x100, 0x99, text);\n'
+             '        } else {\n'
+             '            func_0020F9F0(0, D_003F52F0[0], 0x100, 0x91, text);\n'
+             '        }',
+     '        extern int port_split_career_active(void);\n'
+     '        if (!port_split_career_active()) {\n'
+     '            func_00254D68(text, D_0028E750, p->x158 + p->x15C);\n'
+     '            if (D_004B2828[0] >= 2) {\n'
+     '                func_0020F9F0(0, D_003F52F0[0], 0x100, 0x99, text);\n'
+     '            } else {\n'
+     '                func_0020F9F0(0, D_003F52F0[0], 0x100, 0x91, text);\n'
+     '            }\n'
+     '        }'),
+]
+
+# Post-race career results menu D_0037FD70 (00150198.cpp, 00150308.c) & dispatch (001BA3B8.c).
+PATCHES['unsorted/00150198.cpp'] = PATCHES.get('unsorted/00150198.cpp', []) + [
+    ('text', 'void func_00150198(Menu *menu)\n{',
+     _SC_DECLS_CPP + 'void func_00150198(Menu *menu)\n{'),
+    ('text', '        } else {\n'
+             '            func_0018E3A8((struct SharedMenu *)(void *)(menu), 0x30, &D_0029DE68, 1);\n'
+             '            func_0018E3A8((struct SharedMenu *)(void *)(menu), 0x23, &D_0029DE68, 1);\n'
+             '            func_0018E3A8((struct SharedMenu *)(void *)(menu), 0x1B, &D_0029DE68, 1);\n'
+             '        }',
+     '        } else if (port_split_career_active()) {\n'
+     '            func_0018E3A8((struct SharedMenu *)(void *)(menu), 0x1B, &D_0029DE68, 1);\n'
+     '            func_0018E3A8((struct SharedMenu *)(void *)(menu), 0x30, &D_0029DE68, 1);\n'
+     '            func_0018E3A8((struct SharedMenu *)(void *)(menu), 0x23, &D_0029DE68, 1);\n'
+     '        } else {\n'
+     '            func_0018E3A8((struct SharedMenu *)(void *)(menu), 0x30, &D_0029DE68, 1);\n'
+     '            func_0018E3A8((struct SharedMenu *)(void *)(menu), 0x23, &D_0029DE68, 1);\n'
+     '            func_0018E3A8((struct SharedMenu *)(void *)(menu), 0x1B, &D_0029DE68, 1);\n'
+     '        }'),
+]
+PATCHES['unsorted/00150308.c'] = PATCHES.get('unsorted/00150308.c', []) + [
+    ('text', 'void func_00150308(struct EventList *list, int index)\n{',
+     _SC_DECLS_C + 'void func_00150308(struct EventList *list, int index)\n{'),
+    ('text', '    if (IsEvent(&list->events[index], 0x1B)) {\n'
+             '        int on = 1;\n'
+             '\n'
+             '        D_003F53FD[0] = on;\n'
+             '        D_004B25A0.x354 = on;\n'
+             '        D_004B25A0.x35C = 0;',
+     '    if (IsEvent(&list->events[index], 0x1B)) {\n'
+     '        if (port_split_career_active()) {\n'
+     '            D_004B28FC[0] = 0;\n'
+     '            D_003F53FD[0] = 1;\n'
+     '        } else {\n'
+     '            int on = 1;\n'
+     '            D_003F53FD[0] = on;\n'
+     '            D_004B25A0.x354 = on;\n'
+     '            D_004B25A0.x35C = 0;\n'
+     '        }'),
+]
+PATCHES['unsorted/001BA3B8.c'] += [
+    ('text', 'extern char D_0038D650[], D_0037FD70[], D_00387090[];',
+     'extern char D_0038D650[], D_0037FD70[], D_00387090[];\n' + _SC_DECLS_C),
+    ('text', '        } else if (obj->x10C == 5) {\n'
+             '            func_00168198(D_00397690);\n'
+             '            func_00190108(&D_003F52D0, D_00397690);',
+     '        } else if (obj->x10C == 5) {\n'
+     '            if (port_split_career_active()) {\n'
+     '                port_split_career_score_race();\n'
+     '                port_split_career_after_results();\n'
+     '            } else {\n'
+     '                func_00168198(D_00397690);\n'
+     '                func_00190108(&D_003F52D0, D_00397690);\n'
+     '            }'),
+    ('text', '                func_001A3220(D_0043F870);\n'
+             '                func_001A2280(D_0043F870);\n'
+             '                if (D_004B26B0[0] == 1) {\n'
+             '                    func_00190108(&D_003F52D0, D_0037FD70);\n'
+             '                } else {\n'
+             '                    func_00190108(&D_003F52D0, D_00387090);\n'
+             '                }',
+     '                func_001A3220(D_0043F870);\n'
+     '                func_001A2280(D_0043F870);\n'
+     '                if (D_004B26B0[0] == 1) {\n'
+     '                    if (port_split_career_active()) port_split_career_score_race();\n'
+     '                    func_00190108(&D_003F52D0, D_0037FD70);\n'
+     '                    if (port_split_career_active()) port_split_career_after_results();\n'
+     '                } else {\n'
+     '                    func_00190108(&D_003F52D0, D_00387090);\n'
+     '                }'),
+    ('text', '        } else {\n'
+             '            func_001A3220(D_0043F870);\n'
+             '            func_001A2280(D_0043F870);\n'
+             '            func_00190108(&D_003F52D0, D_00387090);\n'
+             '        }',
+     '        } else {\n'
+     '            func_001A3220(D_0043F870);\n'
+     '            func_001A2280(D_0043F870);\n'
+     '            if (D_004B26B0[0] == 1 && port_split_career_active()) {\n'
+     '                port_split_career_score_race();\n'
+     '                func_00190108(&D_003F52D0, D_0037FD70);\n'
+     '                port_split_career_after_results();\n'
+     '            } else {\n'
+     '                func_00190108(&D_003F52D0, D_00387090);\n'
+     '            }\n'
+     '        }'),
+]
+
+# Retail podium ending cutscene (001508D8.cpp, 00151730.c): support all finishers (including
+# Freestyle), hide unused podium spots when < 5 competitors, overlay final standings with custom
+# player names, and suppress 1P cheat/unlock code messages on D_00380D00.
+PATCHES['unsorted/001508D8.cpp'] = PATCHES.get('unsorted/001508D8.cpp', []) + [
+    ('text', 'void func_001508D8(Obj *obj)\n{',
+     _SC_DECLS_CPP + 'void func_001508D8(Obj *obj)\n{'),
+    ('text', '    for (i = 0; i < 5 && (D_00380D00.xABC != 5 || i < 1); i++) {',
+     '    int sc_podium = port_split_career_podium_active();\n'
+     '    int sc_limit = sc_podium ? port_split_career_podium_count() : 5;\n'
+     '    if (sc_limit > 5) sc_limit = 5;\n'
+     '    for (i = 0; i < 5 && (sc_podium ? i < sc_limit : (D_00380D00.xABC != 5 || i < 1)); i++) {'),
+    ('text', '    if (D_00380D00.xABC == 5) {\n'
+             '        func_00218498(obj->x500[1], 0xE);\n'
+             '        func_00218498(obj->x500[2], 0xE);\n'
+             '    }',
+     '    if (sc_podium) {\n'
+     '        for (i = sc_limit; i < 5; i++) {\n'
+     '            if (obj->x500[i] != 0) func_00218498(obj->x500[i], 0xE);\n'
+     '        }\n'
+     '    } else if (D_00380D00.xABC == 5) {\n'
+     '        func_00218498(obj->x500[1], 0xE);\n'
+     '        func_00218498(obj->x500[2], 0xE);\n'
+     '    }'),
+    ('text', '    obj->x528++;\n    func_0018DC20(obj);',
+     '    obj->x528++;\n    func_0018DC20(obj);\n    port_split_career_podium_hud();'),
+    ('text', '    result = func_001514F8(menu, &flag);\n'
+             '    if (flag) func_00151280(menu, x, &y, 1);\n'
+             '    func_00151280(menu, x, &y, result);\n'
+             '    if (menu->xA40 < menu->xA30) func_001517D0(menu);\n'
+             '    else func_001516D8(menu);',
+     '    if (port_split_career_podium_active()) {\n'
+     '        port_split_career_podium_hud();\n'
+     '        func_001516D8(menu);\n'
+     '    } else {\n'
+     '        result = func_001514F8(menu, &flag);\n'
+     '        if (flag) func_00151280(menu, x, &y, 1);\n'
+     '        func_00151280(menu, x, &y, result);\n'
+     '        if (menu->xA40 < menu->xA30) func_001517D0(menu);\n'
+     '        else func_001516D8(menu);\n'
+     '    }'),
+]
+PATCHES['unsorted/00151730.c'] = PATCHES.get('unsorted/00151730.c', []) + [
+    ('text', '    if (IsEvent(&list->events[index], 0x1B)) {',
+     '    if (IsEvent(&list->events[index], 0x1B)) {\n'
+     '        extern void port_split_career_reset(void);\n'
+     '        port_split_career_reset();'),
+]
+
 import patches_sound  # the streamed sound slots: a positional sound with no emitter (finding 222)
 patches_sound.add(PATCHES)
