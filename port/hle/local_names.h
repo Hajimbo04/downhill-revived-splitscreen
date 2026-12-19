@@ -20,4 +20,10 @@ int local_names_back(MenuPage *p, int editing);
 /* Per-viewport overhead name rendering in offline 2P-4P split-screen. */
 void port_local_names_hud(int view);
 
+/* Results & leaderboard helpers for offline 2P-4P split-screen (finding 292). */
+const char *port_local_rider_name(const void *rider, const char *fallback);
+void port_local_result_color(const void *rider, int alpha, int r, int g, int b);
+void port_local_result_name(int font, int x, int y, const void *rider, const char *fallback,
+                            int max_w, int sx, int sy, int ox, int oy);
+
 #endif

@@ -976,6 +976,51 @@ PATCHES['unsorted/001797A0.c'] = PATCHES.get('unsorted/001797A0.c', []) + [
      'func_0017B848((RiderMarkerHud *)(obj), x, y, D_004B25A0.x288 >= 3 ? (i + 1) : r->x798C, r->x7978, alpha);'),
 ]
 
+# Local multiplayer player names on results, standings, and starting lineup screens (finding 292,
+# port/hle/local_names.c): in offline 2P-4P, draw each human's local name (P1-P4 fallback) in their
+# player slot color and auto-shrink wide names so they never overlap the adjacent Time/Score column.
+# 1P, online (x288 == 1), and AI riders keep their retail names and colors.
+_LOCAL_RESULT_DECLS = (
+    'extern const char *port_local_rider_name(const void *, const char *);\n'
+    'extern void port_local_result_color(const void *, int, int, int, int);\n'
+    'extern void port_local_result_name(int, int, int, const void *, const char *, int, int, int, int, int);\n'
+)
+PATCHES['unsorted/001A2EF8.c'] = PATCHES.get('unsorted/001A2EF8.c', []) + [
+    ('text', 'extern char *func_00158668(int);', 'extern char *func_00158668(int);\n' + _LOCAL_RESULT_DECLS),
+    ('text', 'if(entry->x0->x7A5C==1) func_0020F518(0,88,152,73,alpha);',
+     'if(entry->x0->x7A5C==1) port_local_result_color(entry->x0,alpha,88,152,73);'),
+    ('text', 'func_0020F9A8(0,font,70,y,func_00158668((entry->x0->x796C>>5)-1));',
+     'port_local_result_name(font,70,y,entry->x0,func_00158668((entry->x0->x796C>>5)-1),72,256,192,-91,-32);'),
+]
+PATCHES['unsorted/0015FF38.c'] = PATCHES.get('unsorted/0015FF38.c', []) + [
+    ('text', 'extern char *func_00158650(int x);', 'extern char *func_00158650(int x);\n' + _LOCAL_RESULT_DECLS),
+    ('text', '                if (r->x7A5C == 1) {\n                    func_0020F518(0, 0x58, 0x98, 0x49, 0xAA);',
+     '                if (r->x7A5C == 1) {\n                    port_local_result_color(r, 0xAA, 0x58, 0x98, 0x49);'),
+    ('text', '                func_0020F9A8(0, font, 0x82, y, name);',
+     '                port_local_result_name(font, 0x82, y, r, name, 94, 0x100, 0xC0, -0x6B, -0x20);'),
+]
+PATCHES['unsorted/001A3E08.c'] = PATCHES.get('unsorted/001A3E08.c', []) + [
+    ('text', 'extern char *func_00158668(int);', 'extern char *func_00158668(int);\n' + _LOCAL_RESULT_DECLS),
+    ('text', '    func_0020F518(0, 0x58, 0x98, 0x49, alpha);',
+     '    port_local_result_color(obj->entries[index].x0, alpha, 0x58, 0x98, 0x49);'),
+    ('text', '    func_0020F9A8(0, font, 0x46, y, func_00158668((obj->entries[index].x0->x796C >> 5) - 1));',
+     '    port_local_result_name(font, 0x46, y, obj->entries[index].x0, func_00158668((obj->entries[index].x0->x796C >> 5) - 1), 94, 0x120, 0xC0, -0x6B, -0x20);'),
+]
+PATCHES['unsorted/001A46A0.c'] = PATCHES.get('unsorted/001A46A0.c', []) + [
+    ('text', 'extern char *func_00158668(int);', 'extern char *func_00158668(int);\n' + _LOCAL_RESULT_DECLS),
+    ('text', '    func_0020F518(0, 88, 152, 73, alpha);\n    y = index * rowh + 50;',
+     '    port_local_result_color(obj->entries[sel].x0, alpha, 88, 152, 73);\n    y = index * rowh + 50;'),
+    ('text', '    func_0020F518(0, 88, 152, 73, alpha);\n    FormatHmsDiscard(vals[sel], (char *)(text));',
+     '    port_local_result_color(obj->entries[sel].x0, alpha, 88, 152, 73);\n    FormatHmsDiscard(vals[sel], (char *)(text));'),
+    ('text', '    func_0020F9A8(0, font, 70, y, func_00158668((obj->entries[sel].x0->x796C >> 5) - 1));',
+     '    port_local_result_name(font, 70, y, obj->entries[sel].x0, func_00158668((obj->entries[sel].x0->x796C >> 5) - 1), 64, 256, 192, -107, -32);'),
+]
+PATCHES['unsorted/001C2AE8.c'] = PATCHES.get('unsorted/001C2AE8.c', []) + [
+    ('text', 'extern char *func_00158668(int);', 'extern char *func_00158668(int);\n' + _LOCAL_RESULT_DECLS),
+    ('text', '                    func_00254D68(buf, "Lane %d %s", i + 1,\n                                  func_00158668((D_002AF2C0.riders[i]->x796C >> 5) - 1));',
+     '                    func_00254D68(buf, "Lane %d %s", i + 1,\n                                  port_local_rider_name(D_002AF2C0.riders[i], func_00158668((D_002AF2C0.riders[i]->x796C >> 5) - 1)));'),
+]
+
 # WaitForRender's spin enters the kernel and sends a queued render chain the VIF1 interrupt
 # would have sent (port/hle/dma.c, hle_render_wait; issue 22).
 PATCHES['unsorted/001B4618.c'] = PATCHES.get('unsorted/001B4618.c', []) + [

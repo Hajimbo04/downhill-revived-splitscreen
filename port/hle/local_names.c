@@ -23,6 +23,7 @@ extern void func_00222D48(int view, const float *in, float *out);
 extern void func_0020FB80(int font, int x, int y, int width, int height);
 extern int func_0020F860(int font, const char *text);
 extern void func_0020F518(int font, int r, int g, int b, int a);
+extern void func_0020F9A8(int font, int view, int x, int y, const char *text);
 extern void func_0020F9F0(int font, int view, int x, int y, const char *text);
 extern void func_0020F420(int font, int pass);
 
@@ -48,12 +49,20 @@ static const char *const edit_titles[LOCAL_MAX_PLAYERS] = {
     "PLAYER 1 NAME", "PLAYER 2 NAME", "PLAYER 3 NAME", "PLAYER 4 NAME"
 };
 
-/* Player colors in PS2 GS 0..128 scale, matching minimap and 3-4P overhead arrows. */
+/* Player colors in PS2 GS 0..128 scale for overhead HUD, matching minimap and 3-4P arrows. */
 static const unsigned char slot_rgb[LOCAL_MAX_PLAYERS][3] = {
     { 45,  90, 128},  /* P1: blue */
     {128,  45,  45},  /* P2: red */
     {128, 120,  20},  /* P3: yellow */
     { 35, 128,  55},  /* P4: green */
+};
+
+/* Brighter player colors for dark post-race results tables (matching retail's 88..200 highlight range). */
+static const unsigned char result_rgb[LOCAL_MAX_PLAYERS][3] = {
+    { 75, 140, 220},  /* P1: blue */
+    {215,  75,  75},  /* P2: red */
+    {220, 200,  40},  /* P3: yellow */
+    { 70, 195,  85},  /* P4: green */
 };
 
 static void sanitize_name(const char *src, char *dst, size_t size)
@@ -337,4 +346,49 @@ void port_local_names_hud(int view)
 
     memcpy(pen, kept, sizeof kept);
     for (int i = 0; drawn && i < 4; i++) func_0020F420(0, i);
+}
+
+/* ---- Results & leaderboard helpers (finding 292) ---- */
+
+static int local_human_slot(const void *rider_ptr)
+{
+    if (!rider_ptr) return -1;
+    if (*(const int *)(D_004B25A0 + 0x288) < 2) return -1;  /* 1P and online stay untouched */
+    const char *r = (const char *)rider_ptr;
+    if (*(const int *)(r + 0x7A5C) != 1) return -1;  /* AI keeps retail character name */
+    int slot = *(const int *)(r + 0x7978);
+    return (slot >= 0 && slot < LOCAL_MAX_PLAYERS) ? slot : -1;
+}
+
+const char *port_local_rider_name(const void *rider, const char *fallback)
+{
+    int slot = local_human_slot(rider);
+    return slot >= 0 ? port_local_player_name(slot) : fallback;
+}
+
+void port_local_result_color(const void *rider, int alpha, int r, int g, int b)
+{
+    int slot = local_human_slot(rider);
+    if (slot >= 0) {
+        func_0020F518(0, result_rgb[slot][0], result_rgb[slot][1], result_rgb[slot][2], alpha);
+        return;
+    }
+    func_0020F518(0, r, g, b, alpha);
+}
+
+void port_local_result_name(int font, int x, int y, const void *rider, const char *fallback,
+                            int max_w, int sx, int sy, int ox, int oy)
+{
+    const char *name = port_local_rider_name(rider, fallback);
+    if (!name) name = "";
+    int px_w = (func_0020F860(0, name) + 15) / 16;
+    if (max_w > 0 && px_w > max_w) {
+        int scaled_sx = sx * max_w / px_w;
+        int scaled_ox = ox * max_w / px_w;
+        func_0020FB80(0, scaled_sx, sy, scaled_ox, oy);
+        func_0020F9A8(0, font, x, y, name);
+        func_0020FB80(0, sx, sy, ox, oy);
+        return;
+    }
+    func_0020F9A8(0, font, x, y, name);
 }
