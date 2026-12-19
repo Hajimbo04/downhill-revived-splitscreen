@@ -173,6 +173,12 @@ pub const SETTINGS: &[Setting] = &[
     // retail sun and pickup lens flares (func_00228328, func_00228090) in 3-4P quadrants.
     // On by default for players, off without dhd.ini so tool runs keep retail output. Live.
     switch("split_lens_flare", "DHD_SPLIT_LENS_FLARE", SWITCH, "1", "0"),
+    // Local multiplayer post-finish countdown timer (finding 290, port/hle/split_finish.c):
+    // seconds remaining for unfinished human players after the first human crosses the finish line
+    // in 2P-4P split-screen. Default 30s for players, off (0) without dhd.ini for tool runs. Live.
+    choice("split_finish_timer", "DHD_SPLIT_FINISH_TIMER",
+           &[c("0", "Off"), c("10", "10s"), c("15", "15s"), c("20", "20s"), c("25", "25s"),
+             c("30", "30s"), c("35", "35s"), c("40", "40s"), c("45", "45s")], "30", "0"),
     // The touch controls on phones (finding 141, port/hle/touch.c; the TOUCH CONTROLS pages): the
     // preset, the hand (left mirrors the controls and the HUD), steering by the stick, by tilt or by
     // a four-button D-pad (finding 214; an older dhd.ini has no line and keeps the stick), the size (auto:

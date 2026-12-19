@@ -39,6 +39,7 @@ static const SettingChoice setting_choices_split_skymap[] = {{"0", "OFF"}, {"1",
 static const SettingChoice setting_choices_split_minimap[] = {{"0", "OFF"}, {"1", "ON"}};
 static const SettingChoice setting_choices_split_delta[] = {{"0", "OFF"}, {"1", "ON"}};
 static const SettingChoice setting_choices_split_lens_flare[] = {{"0", "OFF"}, {"1", "ON"}};
+static const SettingChoice setting_choices_split_finish_timer[] = {{"0", "Off"}, {"10", "10s"}, {"15", "15s"}, {"20", "20s"}, {"25", "25s"}, {"30", "30s"}, {"35", "35s"}, {"40", "40s"}, {"45", "45s"}};
 static const SettingChoice setting_choices_touch_preset[] = {{"thumb", "Thumb zones"}, {"classic", "Classic pad"}};
 static const SettingChoice setting_choices_touch_hand[] = {{"right", "Right"}, {"left", "Left"}};
 static const SettingChoice setting_choices_touch_steer[] = {{"stick", "Stick"}, {"tilt", "Tilt"}, {"dpad", "D-pad"}};
@@ -90,6 +91,7 @@ static const SettingInfo setting_table[] = {
     {"split_minimap", "DHD_SPLIT_MINIMAP", "0", setting_choices_split_minimap, 2},
     {"split_delta", "DHD_SPLIT_DELTA", "0", setting_choices_split_delta, 2},
     {"split_lens_flare", "DHD_SPLIT_LENS_FLARE", "0", setting_choices_split_lens_flare, 2},
+    {"split_finish_timer", "DHD_SPLIT_FINISH_TIMER", "0", setting_choices_split_finish_timer, 9},
     {"touch_preset", "DHD_TOUCH_PRESET", "classic", setting_choices_touch_preset, 2},
     {"touch_hand", "DHD_TOUCH_HAND", "right", setting_choices_touch_hand, 2},
     {"touch_steer", "DHD_TOUCH_STEER", "stick", setting_choices_touch_steer, 3},
